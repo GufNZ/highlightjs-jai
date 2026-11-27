@@ -1,6 +1,6 @@
 {
 	"name": "highlightjs-jai",
-	"version": "1.1.0",
+	"version": "1.2.0",
 	"description": "Highlight.js syntax definition for Jai files.",
 	"main": "dist/jai.cjs",
 	"module": "dist/jai.es.js",
