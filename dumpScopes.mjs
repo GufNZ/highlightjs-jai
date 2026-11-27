@@ -132,16 +132,13 @@ function walk(obj, matches, path = '$') {
 }
 
 const jaiDef = jai(hljs);
-const langScopes = walk(jaiDef, ['keywords.?', 'scope:', 'beginScope.*:', `endScope.*:`]);
-let prev = "";
-langScopes
-	.sort()
-	.forEach(
-		/** @param {unknown} s */
-		s => {
-			if (s !== prev) {
-				console.log(s);
-				prev = /** @type {string} */ (s);
-			}
-		}
-	);
+const langScopes = walk(jaiDef, [
+	'keywords.?',
+	'scope:', 'scope.*:',
+	'beginScope:', 'beginScope.*:',
+	'endScope:', 'endScope.*:'
+]).filter(scope => typeof scope === 'string');
+
+for (const scope of [...new Set(langScopes)].sort()) {
+	console.log(scope);
+}

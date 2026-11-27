@@ -72,6 +72,14 @@ describe('Jai syntax highlighting', () => {
 		]);
 	});
 
+	it('should highlight the qualifier separator of a print-like call as an ordinary dot', () => {
+		const result = hljs.highlight('Basic.print("value: %", 1);', { language: 'jai' });
+
+		result.value.should.match(/<span class="hljs-operator dot_">\.<\/span><span class="hljs-title function_ printLike__">print<\/span>/);
+		result.value.should.match(/<span class="hljs-subst">%<\/span>/);
+		hljs.highlight('.print("value: %", 1);', { language: 'jai' }).value.should.not.match(/hljs-title function_ printLike__/);
+	});
+
 	it('should highlight #if conditions consistently inside records', () => {
 		const code = `#if OS == .LINUX {
 			global_value := 1;
@@ -374,6 +382,156 @@ describe('Jai syntax highlighting', () => {
 		result.value.should.match(/hljs-type params_"><span class="hljs-type float_">float<\/span> <span class="hljs-operator assign_">=<\/span><span class="hljs-params default_"> <span class="hljs-number integer_">0/);
 		result.value.should.match(/hljs-params returns_"><span class="hljs-params return_">[\s\S]*?hljs-type float_">float<\/span><\/span><\/span><\/span> <span class="hljs-operator assign_">=<\/span> <span class="hljs-variable">dummy_text_width/);
 		result.value.should.not.match(/hljs-title function_ declaration__">LARGE_SIZE_LIMIT/);
+	});
+
+	describe('aggregate literals', () => {
+		function highlightScopes(code) {
+			const result = hljs.highlight(code, { language: 'jai', ignoreIllegals: false });
+			const activeScopes = [];
+			const scopesByOffset = [];
+
+			result.illegal.should.equal(false);
+			for (const token of result.value.matchAll(/<span class="([^"]+)">|<\/span>|([^<]+)/g)) {
+				if (token[1]) {
+					activeScopes.push(token[1]);
+				} else if (token[0] === '</span>') {
+					activeScopes.pop();
+				} else {
+					for (const char of token[2].replace(/&gt;/g, '>')) {
+						scopesByOffset.push([...activeScopes]);
+					}
+				}
+			}
+
+			return scopesByOffset;
+		}
+
+		for (const { code, literal, openerScope } of [
+			{ code: 'values: [] int = [2, 5];', literal: '[2, 5]', openerScope: 'bracket_' },
+			{ code: 'values := int.[2, 5];', literal: '.[2, 5]', openerScope: 'bracket_' },
+			{ code: 'value: Pair = {2, 5};', literal: '{2, 5}', openerScope: 'brace_' },
+			{ code: 'value := Pair.{2, 5};', literal: '.{2, 5}', openerScope: 'brace_' },
+			{ code: 'value := values[2];', literal: '[2]', openerScope: 'bracket_' }
+		]) {
+			it(`should preserve expression highlighting for ${code}`, () => {
+				const scopes = highlightScopes(code);
+				const start = code.indexOf(literal);
+				const punctuation = `hljs-punctuation ${openerScope}`;
+				scopes[start + Number(literal.startsWith('.'))].should.containEql(punctuation);
+				scopes[start + literal.length - 1].should.containEql(punctuation);
+				for (const digit of literal.matchAll(/\d/g)) {
+					scopes[start + digit.index].should.containEql('hljs-number integer_');
+				}
+				if (code.includes('[] int')) {
+					scopes[code.indexOf('[]')].should.containEql('hljs-type arrayOf_');
+					scopes[start].should.not.containEql('hljs-type arrayOf_');
+				}
+			});
+		}
+
+		it('should keep an inline array of structs inside the for header', () => {
+			const code = 'for Base_Record.[{ value = 2 }, { value = 5 }] { print(it.value); }';
+			const scopes = highlightScopes(code);
+			const arrayStart = code.indexOf('[');
+			const arrayEnd = code.indexOf(']');
+			const bodyStart = code.indexOf('{', arrayEnd);
+
+			for (let offset = arrayStart; offset <= arrayEnd; offset += 1) {
+				scopes[offset].should.containEql('hljs-keyword for_');
+			}
+			scopes[arrayStart].should.containEql('hljs-punctuation bracket_');
+			scopes[arrayEnd].should.containEql('hljs-punctuation bracket_');
+			scopes[bodyStart].should.containEql('hljs-punctuation brace_');
+			scopes[bodyStart].should.not.containEql('hljs-keyword for_');
+			scopes[code.indexOf('print')].should.not.containEql('hljs-keyword for_');
+		});
+
+		for (const { name, code, literal, valueScope, nextScope } of [
+			{
+				name: 'a dotless array parameter default',
+				code: 'f :: (values: [] int = [2, 5], tail: int = 0) {}',
+				literal: '[2, 5]',
+				valueScope: 'hljs-params default_'
+			},
+			{
+				name: 'a dotted array parameter default',
+				code: 'f :: (values: [] int = .[2, 5], tail: int = 0) {}',
+				literal: '.[2, 5]',
+				valueScope: 'hljs-params default_'
+			},
+			{
+				name: 'a dotless struct parameter default',
+				code: 'f :: (p: Pair = {2, 5}, tail: int = 0) {}',
+				literal: '{2, 5}',
+				valueScope: 'hljs-params default_'
+			},
+			{
+				name: 'a dotted struct default in a procedure type',
+				code: 'Callback :: #type (p: Pair = .{2, 5}, tail: int);',
+				literal: '.{2, 5}',
+				valueScope: 'hljs-params default_'
+			},
+			{
+				name: 'a nested array of structs in a parameter default',
+				code: 'f :: (pairs: [2] Pair = [{2, 5}, {7, 9}], tail: int = 0) {}',
+				literal: '[{2, 5}, {7, 9}]',
+				valueScope: 'hljs-params default_'
+			},
+			{
+				name: 'a dotless struct return default before a procedure body',
+				code: 'f :: () -> p: Pair = {2, 5}, tail := 0 {}',
+				literal: '{2, 5}',
+				valueScope: 'hljs-params return_ default__',
+				nextScope: 'hljs-params return_ declaration__'
+			},
+			{
+				name: 'a dotted struct return default before a procedure body',
+				code: 'f :: () -> p: Pair = .{2, 5}, tail := 0 {}',
+				literal: '.{2, 5}',
+				valueScope: 'hljs-params return_ default__',
+				nextScope: 'hljs-params return_ declaration__'
+			},
+			{
+				name: 'a dotless struct field default',
+				code: 'Record :: struct { p: Pair = {2, 5}; tail: int = 0; }',
+				literal: '{2, 5}',
+				valueScope: 'hljs-property default_',
+				nextScope: 'hljs-property declaration_'
+			},
+			{
+				name: 'a dotless struct field constant',
+				code: 'Record :: struct { VALUE: Pair : {2, 5}; tail: int = 0; }',
+				literal: '{2, 5}',
+				valueScope: 'hljs-property constant_ value__',
+				nextScope: 'hljs-property declaration_'
+			},
+			{
+				name: 'a dotted struct field constant',
+				code: 'Record :: struct { VALUE: Pair : .{2, 5}; tail: int = 0; }',
+				literal: '.{2, 5}',
+				valueScope: 'hljs-property constant_ value__',
+				nextScope: 'hljs-property declaration_'
+			}
+		]) {
+			it(`should keep ${name} inside its value scope`, () => {
+				const scopes = highlightScopes(code);
+				const start = code.indexOf(literal);
+				const tail = scopes[code.indexOf('tail')];
+
+				for (const [offset, char] of [...literal].entries()) {
+					scopes[start + offset].should.containEql(valueScope, `${JSON.stringify(char)} at literal offset ${offset}`);
+				}
+				tail.should.containEql(nextScope ?? 'hljs-params declaration_');
+				tail.should.not.containEql(valueScope);
+				if (code.endsWith('{}')) {
+					const body = scopes[code.lastIndexOf('{')];
+					body.should.containEql('hljs-punctuation brace_');
+					body.should.not.containEql(valueScope);
+					body.should.not.containEql('hljs-type function_ declaration__');
+					body.should.not.containEql('hljs-params returns_');
+				}
+			});
+		}
 	});
 
 	it('should not treat typed constant values as implicit procedure types', () => {

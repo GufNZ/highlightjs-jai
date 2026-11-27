@@ -190,7 +190,7 @@ function jai(hljs) {
 	};
 
 	/** @type {Record<string, string[]>} */
-	/* Begin generated content [Version: beta 0.2.030, built on 2 July 2026]: */
+	/* Begin generated content [Version: beta 0.2.031, built on 25 November 2026]: */
 	const STDLIB = {
 		'built_in.stdLib.Adpcm': [
 			'IMA_ADPCM_decode',
@@ -773,6 +773,7 @@ function jai(hljs) {
 			'OSStatus',
 		],
 		'variable.stdLib.Basic': [
+			'followedPointers',
 			'noErr',
 		],
 		'variable.stdLib.Basic.constant': [
@@ -803,6 +804,7 @@ function jai(hljs) {
 			'REPLACEMENT_INTERFACE',
 			'VISUALIZE_MEMORY_DEBUGGER',
 			'TEMP_ALLOCATOR_OVERWRITE_MEMORY',
+			'MEMORY_DEBUGGER_REPORT_ASSERTS',
 		],
 		'built_in.stdLib.Bindings_Generator': [
 			'ensure_local_libclang_exists',
@@ -3943,6 +3945,8 @@ function jai(hljs) {
 		],
 		'variable.stdLib.Input.programParam': [
 			'X11_ENABLE_TOUCH_INPUT',
+			'SUPPORT_KEYBOARD',
+			'SUPPORT_MOUSE',
 		],
 		'variable.stdLib.Input.context': [
 			'input_handler',
@@ -3961,10 +3965,13 @@ function jai(hljs) {
 			'zone_end',
 			'Prof_init_highlevel',
 			'set_report_mode',
+			'set_report_thread_mode',
+			'change_report_thread_mode',
 			'update',
 			'create_report',
 			'Stack_Push',
-			'traverse',
+			'traverse_all',
+			'traverse_selected',
 			'move_cursor',
 			'set_cursor',
 			'select',
@@ -3997,29 +4004,26 @@ function jai(hljs) {
 			'save_csv_report',
 		],
 		'type.stdLib.Iprof': [
+			'Zone_Info',
 			'Zone_History',
 			'Zone',
 			'Zone_Profiling_Data',
 			'Report_Row',
 			'Report',
 			'Report_Mode',
+			'Report_Thread_Mode',
 			'History_Scalar',
 			'Profile_Tracker_Data_Record',
 			'GraphLocation',
 		],
 		'variable.stdLib.Iprof': [
-			'zone_hash',
-			'zone_hash_count',
-			'zone_hash_mask',
 			'displayed_quantity',
+			'displayed_thread',
 			'history_index',
 			'display_frame',
 			'update_cursor',
 			'zones',
-			'caches',
-			'stack',
-			'dummy',
-			'dummy2',
+			'thread_zone_infos',
 			'frame',
 			'frame_time',
 			'times_to_reach_90_percent',
@@ -4045,17 +4049,18 @@ function jai(hljs) {
 			'NUM_TITLE',
 			'NUM_HEADER',
 			'NUM_FRAME_SLOTS',
-			'MAX_PROFILING_ZONES_FOR_MANUAL_MODE',
 			'NUM_SMOOTHING_SLOTS',
 			'NUM_THROWAWAY_UPDATES',
 			'INT_ZERO_THRESHHOLD',
 			'FRAME_TIME_INITIAL',
+			'MAX_PROFILING_ZONES_FOR_MANUAL_MODE',
 		],
 		'variable.stdLib.Iprof.moduleParam': [
 			'IMPORT_MODE',
 			'MANUAL_MODE',
 			'USE_GRAPHICS',
 			'DO_HISTORY',
+			'MAX_THREADS',
 		],
 		'variable.stdLib.Iprof.context': [
 			'already_inside_profiler_runtime',
@@ -6026,6 +6031,7 @@ function jai(hljs) {
 			'NSThread',
 			'NSNotification',
 			'NSNotificationCenter',
+			'NSDistributedNotificationCenter',
 			'NSURL',
 			'NSData',
 			'NSDictionary',
@@ -7058,6 +7064,14 @@ function jai(hljs) {
 			'timespec',
 			'sigval',
 			'siginfo_t',
+			'SI',
+			'ILL',
+			'FPE',
+			'SEGV',
+			'BUS',
+			'TRAP',
+			'CLD',
+			'POLL',
 			'sigevent',
 			'sighandler_t',
 			'sig_t',
@@ -7554,6 +7568,7 @@ function jai(hljs) {
 			'SIGSTKFLT',
 			'__SIGRTMAX',
 			'_STRUCT_TIMESPEC',
+			'__SI_ASYNCIO_AFTER_SIGIO',
 			'__SIGEV_MAX_SIZE',
 			'NSIG',
 			'SA_NOCLDSTOP',
@@ -7696,6 +7711,64 @@ function jai(hljs) {
 			'L_XTND',
 			'DIR',
 			'sigset_t',
+			'SI_ASYNCNL',
+			'SI_DETHREAD',
+			'SI_TKILL',
+			'SI_SIGIO',
+			'SI_ASYNCIO',
+			'SI_MESGQ',
+			'SI_TIMER',
+			'SI_QUEUE',
+			'SI_USER',
+			'SI_KERNEL',
+			'ILL_ILLOPC',
+			'ILL_ILLOPN',
+			'ILL_ILLADR',
+			'ILL_ILLTRP',
+			'ILL_PRVOPC',
+			'ILL_PRVREG',
+			'ILL_COPROC',
+			'ILL_BADSTK',
+			'ILL_BADIADDR',
+			'FPE_INTDIV',
+			'FPE_INTOVF',
+			'FPE_FLTDIV',
+			'FPE_FLTOVF',
+			'FPE_FLTUND',
+			'FPE_FLTRES',
+			'FPE_FLTINV',
+			'FPE_FLTSUB',
+			'FPE_FLTUNK',
+			'FPE_CONDTRAP',
+			'SEGV_MAPERR',
+			'SEGV_ACCERR',
+			'SEGV_BNDERR',
+			'SEGV_PKUERR',
+			'SEGV_ACCADI',
+			'SEGV_ADIDERR',
+			'SEGV_ADIPERR',
+			'BUS_ADRALN',
+			'BUS_ADRERR',
+			'BUS_OBJERR',
+			'BUS_MCEERR_AR',
+			'BUS_MCEERR_AO',
+			'TRAP_BRKPT',
+			'TRAP_TRACE',
+			'TRAP_BRANCH',
+			'TRAP_HWBKPT',
+			'TRAP_UNK',
+			'CLD_EXITED',
+			'CLD_KILLED',
+			'CLD_DUMPED',
+			'CLD_TRAPPED',
+			'CLD_STOPPED',
+			'CLD_CONTINUED',
+			'POLL_IN',
+			'POLL_OUT',
+			'POLL_MSG',
+			'POLL_ERR',
+			'POLL_PRI',
+			'POLL_HUP',
 			'sigevent_t',
 			'gregset_t',
 			'fpregset_t',
@@ -8739,53 +8812,13 @@ function jai(hljs) {
 			'SIGEV_SIGNAL',
 			'SIGEV_THREAD',
 			'ILL_NOOP',
-			'ILL_ILLOPC',
-			'ILL_ILLTRP',
-			'ILL_PRVOPC',
-			'ILL_ILLOPN',
-			'ILL_ILLADR',
-			'ILL_PRVREG',
-			'ILL_COPROC',
-			'ILL_BADSTK',
 			'FPE_NOOP',
-			'FPE_FLTDIV',
-			'FPE_FLTOVF',
-			'FPE_FLTUND',
-			'FPE_FLTRES',
-			'FPE_FLTINV',
-			'FPE_FLTSUB',
-			'FPE_INTDIV',
-			'FPE_INTOVF',
 			'SEGV_NOOP',
-			'SEGV_MAPERR',
-			'SEGV_ACCERR',
 			'BUS_NOOP',
-			'BUS_ADRALN',
-			'BUS_ADRERR',
-			'BUS_OBJERR',
-			'TRAP_BRKPT',
-			'TRAP_TRACE',
 			'CLD_NOOP',
-			'CLD_EXITED',
-			'CLD_KILLED',
-			'CLD_DUMPED',
-			'CLD_TRAPPED',
-			'CLD_STOPPED',
-			'CLD_CONTINUED',
-			'POLL_IN',
-			'POLL_OUT',
-			'POLL_MSG',
-			'POLL_ERR',
-			'POLL_PRI',
-			'POLL_HUP',
 			'SA_USERTRAMP',
 			'SA_64REGSET',
 			'SA_USERSPACE_MASK',
-			'SI_USER',
-			'SI_QUEUE',
-			'SI_TIMER',
-			'SI_ASYNCIO',
-			'SI_MESGQ',
 			'SS_ONSTACK',
 			'SS_DISABLE',
 			'MINSIGSTKSZ',
@@ -9760,12 +9793,6 @@ function jai(hljs) {
 			'_KERNEL__NSIG',
 			'SIGUNUSED',
 			'SI_MAX_SIZE',
-			'SI_KERNEL',
-			'SI_SIGIO',
-			'SI_TKILL',
-			'SI_DETHREAD',
-			'SI_ASYNCNL',
-			'ILL_BADIADDR',
 			'__ILL_BREAK',
 			'__ILL_BNDMOD',
 			'NSIGILL',
@@ -9774,23 +9801,11 @@ function jai(hljs) {
 			'__FPE_DECERR',
 			'__FPE_INVASC',
 			'__FPE_INVDEC',
-			'FPE_FLTUNK',
-			'FPE_CONDTRAP',
 			'NSIGFPE',
-			'SEGV_BNDERR',
-			'SEGV_PKUERR',
-			'SEGV_ACCADI',
-			'SEGV_ADIDERR',
-			'SEGV_ADIPERR',
 			'SEGV_MTEAERR',
 			'SEGV_MTESERR',
 			'NSIGSEGV',
-			'BUS_MCEERR_AR',
-			'BUS_MCEERR_AO',
 			'NSIGBUS',
-			'TRAP_BRANCH',
-			'TRAP_HWBKPT',
-			'TRAP_UNK',
 			'TRAP_PERF',
 			'NSIGTRAP',
 			'TRAP_PERF_FLAG_ASYNC',
@@ -11895,6 +11910,9 @@ function jai(hljs) {
 			'inet_neta',
 			'getifmaddrs',
 			'freeifmaddrs',
+			'link_addr',
+			'link_ntoa',
+			'LLADDR',
 			'WSAConnectByName',
 			'WSADuplicateSocket',
 			'WSAEnumProtocols',
@@ -13848,6 +13866,7 @@ function jai(hljs) {
 			'Subtitles_Line',
 			'Subtitles_Instant',
 			'Subtitles_Event',
+			'Instant_Range',
 		],
 		'variable.stdLib.Subtitles': [
 			'csv_line_number',
@@ -13865,6 +13884,7 @@ function jai(hljs) {
 			'get_error_string',
 			'get_error_value_and_string',
 			'get_passwd_for_user',
+			'spin',
 			'read_cpu_counter',
 		],
 		'type.stdLib.System': [
@@ -15645,6 +15665,7 @@ function jai(hljs) {
 		],
 		'built_in.stdLib.Window_Creation': [
 			'create_window',
+			'set_window_title',
 			'toggle_fullscreen',
 			'get_dimensions',
 			'get_mouse_pointer_position',
@@ -15901,6 +15922,7 @@ function jai(hljs) {
 			'ResumeThread',
 			'SetEnvironmentVariableA',
 			'SetInformationJobObject',
+			'SetProcessInformation',
 			'SetThreadDescription',
 			'SetThreadPriority',
 			'Sleep',
@@ -16109,6 +16131,8 @@ function jai(hljs) {
 			'JOBOBJECT_BASIC_LIMIT_INFORMATION',
 			'IO_COUNTERS',
 			'JOBOBJECT_EXTENDED_LIMIT_INFORMATION',
+			'PROCESS_INFORMATION_CLASS',
+			'PROCESS_POWER_THROTTLING_STATE',
 			'TIMECAPS',
 			'MMTIME',
 			'WIN32_FIND_DATAW',
@@ -16371,6 +16395,10 @@ function jai(hljs) {
 			'WM_DROPFILES',
 			'WM_TOUCH',
 			'WM_DPICHANGED',
+			'WM_POINTERDOWN',
+			'WM_POINTERUPDATE',
+			'WM_POINTERUP',
+			'WM_POINTERCAPTURECHANGED',
 			'SC_KEYMENU',
 			'HWND_BOTTOM',
 			'HWND_TOPMOST',
@@ -17025,6 +17053,8 @@ function jai(hljs) {
 			'JOB_OBJECT_LIMIT_CPU_RATE_CONTROL',
 			'JOB_OBJECT_LIMIT_IO_RATE_CONTROL',
 			'JOB_OBJECT_LIMIT_NET_RATE_CONTROL',
+			'PROCESS_POWER_THROTTLING_CURRENT_VERSION',
+			'PROCESS_POWER_THROTTLING_EXECUTION_SPEED',
 			'MMSYSERR_BASE',
 			'WAVERR_BASE',
 			'MIDIERR_BASE',
@@ -26021,6 +26051,66 @@ function jai(hljs) {
 			'BUFFER_DEFAULT_SIZE',
 			'SAMPLES_PER_FRAME',
 		],
+		'built_in.stdLib.radeon_gpu_analyzer': [
+			'IAmdExtD3DShaderAnalyzer_GetAvailableVirtualGpuIds',
+			'IAmdExtD3DShaderAnalyzer_CreateGraphicsPipelineState',
+			'IAmdExtD3DShaderAnalyzer_CreateComputePipelineState',
+			'IAmdExtD3DShaderAnalyzer_GetShaderIsaCode',
+			'vtable',
+			'IAmdExtD3DShaderAnalyzer1_CreateGraphicsPipelineState1',
+			'IAmdExtD3DShaderAnalyzer1_CreateComputePipelineState1',
+			'IAmdExtD3DShaderAnalyzer1_GetGraphicsShaderStats',
+			'IAmdExtD3DShaderAnalyzer1_GetComputeShaderStats',
+			'IAmdExtD3DShaderAnalyzer1_GetPipelineElfBinary',
+			'IAmdExtD3DShaderAnalyzer2_CreateStateObject',
+			'IAmdExtD3DShaderAnalyzer2_GetRayTracingPipelineStats',
+			'IAmdExtD3DShaderAnalyzer2_GetRayTracingPipelineStatsByIndex',
+			'IAmdExtD3DShaderAnalyzer2_GetRayTracingPipelineShaderStats',
+			'IAmdExtD3DShaderAnalyzer2_GetRayTracingShaderIsaDisassembly',
+			'IAmdExtD3DShaderAnalyzer2_GetRayTracingPipelineIsaDisassembly',
+			'IAmdExtD3DShaderAnalyzer2_IsRayTracingPipelineIndirect',
+			'IAmdExtD3DShaderAnalyzer2_GetRayTracingPipelineShaderCount',
+			'IAmdExtD3DShaderAnalyzer2_GetRayTracingPipelineShaderName',
+			'IAmdExtD3DShaderAnalyzer2_GetRayTracingPipelineIsaDisassemblyByIndex',
+			'IAmdExtD3DShaderAnalyzer2_GetRayTracingPipelineElfCount',
+			'IAmdExtD3DShaderAnalyzer2_GetRayTracingPipelineElfBinary',
+			'IAmdExtD3DShaderAnalyzer3_GetShaderAmdIlDisassembly',
+			'IAmdExtD3DShaderAnalyzer4_CreatePipelineState',
+			'IAmdExtD3DShaderAnalyzer4_GetGraphicsShaderStats2',
+			'IAmdExtD3DShaderAnalyzer4_GetShaderAmdIlDisassembly2',
+			'IAmdExtD3DShaderAnalyzer4_GetShaderIsaCode2',
+			'IAmdExtD3DFactory_CreateInterface',
+		],
+		'type.stdLib.radeon_gpu_analyzer': [
+			'AmdExtD3DGpuIdEntry',
+			'AmdExtD3DGpuIdList',
+			'AmdExtD3DShaderStageTypeFlags',
+			'AmdExtD3DShaderUsageStats',
+			'AmdExtD3DShaderStats',
+			'AmdExtD3DShaderStatsRayTracing',
+			'AmdExtD3DGraphicsShaderStats',
+			'AmdExtD3DGraphicsShaderStats2',
+			'AmdExtD3DComputeShaderStats',
+			'AmdExtD3DPipelineDisassembly',
+			'AmdExtD3DPipelineDisassembly2',
+			'IAmdExtD3DShaderAnalyzer',
+			'IAmdExtD3DShaderAnalyzer_VTable',
+			'IAmdExtD3DShaderAnalyzer1',
+			'IAmdExtD3DShaderAnalyzer1_VTable',
+			'IAmdExtD3DShaderAnalyzer2',
+			'IAmdExtD3DShaderAnalyzer2_VTable',
+			'IAmdExtD3DShaderAnalyzer3',
+			'IAmdExtD3DShaderAnalyzer3_VTable',
+			'IAmdExtD3DShaderAnalyzer4',
+			'IAmdExtD3DShaderAnalyzer4_VTable',
+			'PFNAmdExtD3DCreateInterface',
+			'IAmdExtD3DFactory',
+			'IAmdExtD3DFactory_VTable',
+		],
+		'variable.stdLib.radeon_gpu_analyzer.constant': [
+			'AmdExtD3DPipelineHandle',
+			'AmdExtD3DPipelineElfHandle',
+		],
 		'built_in.stdLib.rpmalloc': [
 			'rpmalloc_allocator_proc',
 		],
@@ -26244,7 +26334,6 @@ function jai(hljs) {
 	/* :End generated content. */
 
 	/** @type {Exclude<NonNullable<import('highlight.js').Mode['keywords']>, string | string[]> & { $pattern?: RegExp }} */
-	// @ts-expect-error upstream Mode['keywords'] Record branch types values as string|string[]; runtime allows $pattern: RegExp (see compileMode in localHilightDebug.js).
 	const keywordsExceptStdLib = {
 		// noStdLib: $pattern: /\b(?:#Context|[Aa-filnNpr-tTu-x][_1-468ac-ik-pr-z]+)\b/,
 		$pattern: /\b(?:#Context|[_A-Za-z][_\dA-Za-z]+)\b/,
@@ -26443,7 +26532,7 @@ function jai(hljs) {
 			begin: startInside ? `(?<=\\${pairChars[0]})` : `\\${pairChars[0]}`,
 			keywords: {
 				...keywordsToUse,
-				$pattern: `(?:\\b(?:#Context|[A-Za-z][_\\dA-Za-z]+)\\b)|[${pairChars}]`,
+				$pattern: `(?:\\b(?:#Context|[A-Za-z][_\\dA-Za-z]+)\\b)|[\\${pairChars[0]}\\${pairChars[1]}]`,
 				[`punctuation.${pairName}`]: pairChars.split('')
 			},
 			contains: [
@@ -26486,6 +26575,14 @@ function jai(hljs) {
 	 */
 	function balancedBrace(contents, options) {
 		return balancedPair(contents, 'brace', '{}', options);
+	}
+	/**
+	 * @param {import('highlight.js').Mode[]} contents
+	 * @param {BalancedOpts} [options]
+	 * @returns {import('highlight.js').Mode}
+	 */
+	function balancedBracket(contents, options) {
+		return balancedPair(contents, 'bracket', '[]', options);
 	}
 
 	const COMMA = /** @type {import('highlight.js').Mode} */(PUNCTUATION.variants.find(v => v.scope === 'punctuation.comma'));
@@ -27281,7 +27378,9 @@ function jai(hljs) {
 		relevance: 5,
 		begin: `${identifierREFn()}(?=${skipWSAndCommentsREFn(0)}::(?:${skipWSAndCommentsREFn(0)}(?:#?:no_a[bo]c|(?:no_)?inline))*(?:${skipWSAndCommentsREFn(0)}#bake_arguments${skipWSAndCommentsREFn(0)}${identifierREFn(0)})?(?:${skipWSAndCommentsREFn(0)}#type)?${skipWSAndCommentsREFn(0)}\\()`,
 		'on:begin': /** @type {import('highlight.js').ModeCallback} */ ((match, resp) => {
-			if (!procParamsHaveDeclarationShape(match.input ?? '', match.index ?? 0)) {
+			const input = match.input ?? '';
+			const params = scanProcParams(input, input.indexOf('(', match.index ?? 0));
+			if (!params?.hasDeclarationShape) {
 				resp.isMatchIgnored = true;
 			}
 		}),
@@ -27925,11 +28024,11 @@ function jai(hljs) {
 	const PRINTLIKE = {
 		scope: 'title.function.printLike',
 		begin: [
-			/\.?/,
+			/(?<=[\w)\]*])\.|(?<!\.)/,
 			/\b(?:[st]?print|print_to_builder|log(?:_error)|report_(?:detail|parse_error)|curl_m(?:a|f|sn?|)printf|Text(?:(?:Color|Disabl|Wrapp)ed)?|(?:Label|Bullet|Log)Text|TreeNode(?:Ex)?|SetTooltip|error|warn)\b/
 		],
 		beginScope: {
-			1: 'operator.optional.dot',
+			1: 'operator.dot',
 			2: 'title.function.printLike'
 		},
 		keywords: keywordsExceptStdLib,
@@ -28244,6 +28343,7 @@ function jai(hljs) {
 					end: /(?=\W)/
 				}
 			},
+			balancedBracket(_NEARLY_ALL, { scope: undefined }),
 			..._NEARLY_ALL
 				.filter(r => r !== SEMICOLON)
 				.map(r =>
@@ -28292,6 +28392,11 @@ function jai(hljs) {
 		ENUM_TYPE_DECLARATION,
 		// ...other decls go here.
 	];
+
+	// A brace immediately after an initializer (ignoring trivia), or after a dot, starts a value, not a body:
+	const paramValueBracePrefix = `(?:\\.|[=:](?:\\s|//[^\\n]*\\n|${nestedBlockCommentREFn(4)})*)`;
+	const paramValueBegin = `(?=[^,;#){}]|(?<=${paramValueBracePrefix})\\{)`;
+	const paramValueEnd = `(?=[,;#)}]|(?<!${paramValueBracePrefix})\\{)`;
 
 	/** @type {import('highlight.js').Mode} */
 	const ANONYMOUS_RECORD_TYPE = {};
@@ -28346,13 +28451,13 @@ function jai(hljs) {
 							// We also need an explicit end matching the parent's end: without one hl.js generates a fallback end of /\B|\b/ that matches at every position,
 							//  which combined with our zero-width begin would always fire begin+end at the same index.
 							// `}` is included so a stray closing brace of an enclosing container (e.g. the outer struct body of `Item :: struct { Y := struct { } }`) terminates this default cleanly instead of re-opening it in an endless loop with the paramDefaultDecls terminator-guard.
-							begin: /(?=[^,;#\)\{\}])/,
-							end: /(?=[,;#\)\{\}])/,
+							begin: paramValueBegin,
+							end: paramValueEnd,
 							keywords,
 							contains: paramDefaultDecls
 						}
 					],
-					end: /(?=[,;#\)\{\}])/,
+					end: paramValueEnd,
 					endsParent: true
 				},
 				{
@@ -28908,16 +29013,16 @@ function jai(hljs) {
 	}));
 
 	const procTypeContextRE = new RegExp(`(?:::|[(,]|:=|(?<![=!<>+\\-*/%^&|:])=)${skipWSAndCommentsREFn()}$`);
+	const procTypeSuffixRE = new RegExp(`${skipWSAndCommentsREFn()}(?:->[^;{}]+?)?${skipWSAndCommentsREFn(0)}(?:#(?:c_call|dump|foreign|modify)\\b|(?=[;{=]))`, 'y');
 
-	/** @param {string} input @param {number} start */
-	const procParamsHaveDeclarationShape = (input, start) => {
-		const open = input.indexOf('(', start);
-		if (open === -1) {
-			return false;
+	/** @param {string} input @param {number} open */
+	const scanProcParams = (input, open) => {
+		if (input[open] !== '(') {
+			return undefined;
 		}
 
 
-		let depth = 1;
+		const closing = [')'];
 		let hasContent = false;
 		let hasTopLevelColon = false;
 		for (let index = open + 1; index < input.length; index += 1) {
@@ -28926,7 +29031,7 @@ function jai(hljs) {
 			if (char === '/' && next === '/') {
 				index = input.indexOf('\n', index + 2);
 				if (index === -1) {
-					return false;
+					return undefined;
 				}
 
 
@@ -28935,51 +29040,59 @@ function jai(hljs) {
 
 
 			if (char === '/' && next === '*') {
-				const end = input.indexOf('*/', index + 2);
-				if (end === -1) {
-					return false;
+				let depth = 1;
+				for (index += 2; index < input.length && depth; index += 1) {
+					if (input.startsWith('/*', index)) {
+						depth += 1;
+						index += 1;
+					} else if (input.startsWith('*/', index)) {
+						depth -= 1;
+						index += 1;
+					}
+				}
+				index -= 1;
+				continue;
+			}
+
+
+			if (char === closing.at(-1)) {
+				closing.pop();
+				if (!closing.length) {
+					return { end: index + 1, hasDeclarationShape: !hasContent || hasTopLevelColon };
 				}
 
 
-				index = end + 1;
 				continue;
 			}
 
 
-			if (char === '(') {
-				depth += 1;
-				continue;
-			}
-
-
-			if (char === ')') {
-				depth -= 1;
-				if (depth === 0) {
-					return !hasContent || hasTopLevelColon;
-				}
-
-
-				continue;
-			}
-
-
-			if (depth === 1 && !/\s/.test(char)) {
+			if (closing.length === 1 && !/\s/.test(char)) {
 				hasContent = true;
 				if (char === ':') {
 					hasTopLevelColon = true;
 				}
 			}
+
+			if (char === '(' || char === '[' || char === '{') {
+				closing.push(char === '(' ? ')' : char === '[' ? ']' : '}');
+			} else if (char === '"' || char === "'") {
+				for (index += 1; index < input.length && input[index] !== char; index += 1) {
+					if (input[index] === '\\') {
+						index += 1;
+					}
+				}
+			} else if (char === ')' || char === ']' || char === '}' || (char === ';' && closing.length === 1)) {
+				return undefined;
+			}
 		}
 
 
-		return false;
+		return undefined;
 	};
 
-	//let lastMatchedProcTypeAt = -1; -- neat HACK: but turns out I didn't need it.
 	const PROC_TYPE_DECLARATION = {
 		scope: 'type.function.declaration',
-		// The suffix is checked only after a closing parameter-list `)`, so an `=` used by a named parameter default cannot be mistaken for the proc-type variable's outer assignment.
-		begin: `(?:#type${skipWSAndCommentsREFn()})?(?=\\([^;{}]*?\\)${skipWSAndCommentsREFn(0)}(?:->[^;{}]+?)?${skipWSAndCommentsREFn(0)}(?:#(?:c_call|dump|foreign|modify)\\b|(?=[;{=])))`,
+		begin: `(?:#type${skipWSAndCommentsREFn()})?(?=\\()`,
 		returnBegin: true,
 		//'on:begin': (match, resp) => {
 		//	resp.isMatchIgnored = (match.index === lastMatchedProcTypeAt);
@@ -28993,23 +29106,38 @@ function jai(hljs) {
 			const matched = match[0];
 			const beforeMatch = fullText.slice(Math.max(0, index - 50), index);
 
+			const params = scanProcParams(fullText, index + matched.length);
+			// A default expression can contain braces or an assignment; only the suffix after the matching `)` counts:
+			procTypeSuffixRE.lastIndex = params?.end ?? 0;
+			if (!params || !procTypeSuffixRE.test(fullText)) {
+				resp.isMatchIgnored = true;
+				return;
+			}
+
+
 			// If the match starts with #type, it's valid:
 			if (matched.startsWith('#type')) {
 				return;
 			}
+
+
 			if (variableDeclarationContextRE.test(fullText.slice(0, index))) {
 				return;
 			}
-			if (!procParamsHaveDeclarationShape(fullText, index)) {
+
+
+			if (!params.hasDeclarationShape) {
 				resp.isMatchIgnored = true;
 				return;
 			}
+
 
 			// Otherwise, check what precedes the match (allowing whitespace/comments in between):
 			// Valid if preceded by a declaration colon, plain `=`/`:=`, `(`, or `,` (function argument).
 			if (procTypeContextRE.test(beforeMatch)) {
 				return;
 			}
+
 
 			resp.isMatchIgnored = true;
 		}),
@@ -29045,27 +29173,20 @@ function jai(hljs) {
 	paramDefaultDecls.push(STRUCT_DECLARATION);
 	paramDefaultDecls.push(UNION_DECLARATION);
 
-	// Prepend three guards to paramDefaultDecls so that `params.default` and `params.constant.value` modes don't accidentally swallow stray `,` `)` `}` produced by their PUNCTUATION child.
-	// hl.js compiles a mode's child begins BEFORE its end regex in the combined matcher,
-	//  so when PUNCTUATION's `punctuation.comma` (begin `/,/`) matches at the same index as the parent's `end: /(?=[,;#\)\{])/`, the child wins and the parent never ends.
-	//
-	// 1. `balancedParen` absorbs legitimate `(...)` (function calls, type expressions) so their internal commas don't reach the terminator guard below.
-	// 2. `balancedBrace` absorbs `{...}` (struct literals like `.{}` or `.{ x = 1, y = 2 }`) for the same reason.
-	// 3. The terminator guard then claims top-level `,` `)` `}` (the legitimate end-of-default terminators) and immediately endsParent.
-	//    Both begin and end consume one char (with returnBegin/returnEnd so the cursor stays put) to side-step hl.js' 0-width-match crash, which fires only when an end lexeme is `""` at the same index as a previous begin.
-	// NOTE: Save slice *before* unshift to avoid circular references.
+	// Balance nested values before punctuation can claim their delimiters.
+	// At the top level, the guard must beat the punctuation child to end the default without consuming the delimiter:
 	const paramDefaultDeclsContent = paramDefaultDecls.slice();
+	const paramDefaultTerminator = `(?<!${paramValueBracePrefix})\\{|[,)}]`;
 	paramDefaultDecls.unshift(
 		{
-			// Stop a param/returns default cleanly at top-level delimiters, including the proc-body `{` that follows a signature.
-			// A brace preceded by `.` (e.g. a struct literal like `.{} `) is still allowed to start a balanced-brace default value.
-			begin: /(?<!\.)\{|[,\)\}]/,
+			begin: paramDefaultTerminator,
 			returnBegin: true,
-			end: /(?<!\.)\{|[,\)\}]/,
+			end: paramDefaultTerminator,
 			returnEnd: true,
 			endsParent: true
 		},
 		balancedParen(paramDefaultDeclsContent, { keywords }),
+		balancedBracket(paramDefaultDeclsContent, { keywords, scope: undefined }),
 		balancedBrace(paramDefaultDeclsContent, { keywords })
 	);
 

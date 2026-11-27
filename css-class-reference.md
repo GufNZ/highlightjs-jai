@@ -86,6 +86,7 @@ Each section below can be defined up to 5 times (once for each suffix above), e.
 |`--hereString-directive`|The `string` in the `#string` directive.|`--directive`=>`--meta`=>`--default`|
 |`--hereString-directive-modifier`|The `,cr` in the `#string,cr` directive.|`--directive-modifier`=>`--directive`=>`--meta`=>`--default`|
 |`--hereString-termiator`|Here-String terminators.|`--hereString`=>`--string`=>`--default`|
+|`--hereString-terminator-JAI`|Opening and closing markers of here-strings highlighted as Jai code.|`--hereString-termiator`=>`--hereString`=>`--string`=>`--default`|
 |`--string-path`|Strings in `#load` and `#import` directives.|`--string`=>`--default`|
 |`--char-escape`|Escaped things in strings, e.g. `\n`.|`--string`=>`--default`|
 |`--subst`|Substituted things in strings that are args to known `@PrintLike` functions, e.g. `%`.|`--string`=>`--default`|
@@ -295,6 +296,7 @@ Each section below can be defined up to 5 times (once for each suffix above), e.
 |`--directive-load`|The `#load` directive.|`--directive`=>`--meta`=>`--default`|
 |`--directive-modify`|The `#modify` directive on a proc declaration.`|`--directive`=>`--meta`=>`--default`|
 |`--directive-insert`|The `#insert` directive.|`--directive`=>`--meta`=>`--default`|
+|`--directive-run`|The `run` keyword in `#insert #run`.|`--directive`=>`--meta`=>`--default`|
 |`--directive-module_parameters`|The `#module_parameters` directive.|`--directive`=>`--meta`=>`--default`|
 |`--module-params-declaration`|Module parameter declarations in the `#module_parameters` directive.|`--declaration`=>`--module-params`=>`--params`=>`--default`|
 |`--program-params-declaration`|Program parameter declarations in the `#module_parameters` directive.|`--declaration`=>`--program-params`=>`--params`=>`--default`|
@@ -415,6 +417,7 @@ If you feel it necessary, you can alter the structural CSS that uses the variabl
 |`.hljs-subst`|Only for `@PrintLike` procs, the value substitution `%`.|
 |`.hljs-string.here_`|HereDoc strings.|
 |`.hljs-meta.stringTerminator_`|The terminator of a HereDoc string.|
+|`.hljs-meta.stringTerminator_.JAI__`|The opening and closing markers of a here-string highlighted as Jai code.|
 
 ### Keywords
 | CSS class | Definition |
@@ -614,6 +617,7 @@ If you feel it necessary, you can alter the structural CSS that uses the variabl
 |||
 |`.hljs-meta.directive_.import__`|Import directives.|
 |`.hljs-meta.directive_.insert__`|Insert directives.|
+|`.hljs-meta.directive_.run__`|The `run` keyword in `#insert #run`.|
 |`.hljs-string.path_.import__`|The module name or path in import directives.|
 |`.hljd-params`|All `#import` or `#module_parameters` parameters.|
 |`.hljs-params.moduleOrProgram_`|The module or program parameters in either an import directive or the `#module_parameters` directive.|

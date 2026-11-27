@@ -233,8 +233,10 @@ exercise_expressions :: (left: int, right: int, pointer: *int) {
 	pointer.* = arithmetic;
 	uninitialised: int = ---;
 	inferred: [3] int = .[1, 2, 3];
+	dotless_array: [3] int = [1, 2, 3];
 	typed := int.[4, 5, 6];
 	record := Base_Record.{ value = 7 };
+	dotless_record: Base_Record = { value = 7 };
 	field := record.value;
 	constant := Payload_Kind.INTEGER;
 }
@@ -308,6 +310,9 @@ exercise_asm :: (source: *u8) -> s64 {
 
 main :: () {
 	values := int.[1, 2, 3];
+	for Base_Record.[{ value = 2 }, { value = 5 }] {
+		assert(it.value > 0);
+	}
 	result := exercise_control_flow(values);
 	exercise_expressions(result, 2, *result);
 	exercise_casts(cast(*void) *result, result);

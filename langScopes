@@ -113,6 +113,7 @@ built_in.stdLib.meow_hash
 built_in.stdLib.meshoptimizer
 built_in.stdLib.nvidia_aftermath
 built_in.stdLib.nvtt
+built_in.stdLib.radeon_gpu_analyzer
 built_in.stdLib.rpmalloc
 built_in.stdLib.stb_image
 built_in.stdLib.stb_image_resize
@@ -184,8 +185,10 @@ meta.directive.modifier
 meta.directive.modify
 meta.directive.module_parameters
 meta.directive.module_parameters.block
+meta.directive.run
 meta.note
 meta.stringTerminator
+meta.stringTerminator.JAI
 meta.union.binding
 meta.union.binding.tag
 number
@@ -399,6 +402,7 @@ type.stdLib.meshoptimizer
 type.stdLib.nvidia_aftermath
 type.stdLib.nvtt
 type.stdLib.pl_mpeg
+type.stdLib.radeon_gpu_analyzer
 type.stdLib.stb_image
 type.stdLib.stb_image_resize
 type.stdLib.stb_image_write
@@ -568,6 +572,7 @@ variable.stdLib.nvidia_aftermath.constant
 variable.stdLib.nvtt.constant
 variable.stdLib.pl_mpeg
 variable.stdLib.pl_mpeg.constant
+variable.stdLib.radeon_gpu_analyzer.constant
 variable.stdLib.rpmalloc.moduleParam
 variable.stdLib.stb_image.constant
 variable.stdLib.stb_image_resize.constant

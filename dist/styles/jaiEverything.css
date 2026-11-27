@@ -74,6 +74,8 @@
 	--hereString-directive-modifier-fg: #F88;
 	--hereString-termiator-fg: #CCC;
 	--hereString-termiator-bg: #808;
+	--hereString-termiator-JAI-fg: #FFF;
+	--hereString-termiator-JAI-bg: #A0A;
 	--hereString-termiator-style: italic;
 	--string-path-decoration: underline;
 
@@ -790,6 +792,14 @@
 				text-decoration: var(--directive-module_parameters-block-decoration, var(--directive-module_parameters-decoration, var(--directive-decoration, var(--meta-decoration, --default-decoration))));
 			}
 		}
+
+		&.run__ {
+			color: var(--directive-run-fg, var(--directive-fg, var(--meta-fg, --default-fg)));
+			background-color: var(--directive-run-bg, var(--directive-bg, var(--meta-bg, --default-bg)));
+			font-style: var(--directive-run-style, var(--directive-style, var(--meta-style, --default-style)));
+			font-weight: var(--directive-run-weight, var(--directive-weight, var(--meta-weight, --default-weight)));
+			text-decoration: var(--directive-run-decoration, var(--directive-decoration, var(--meta-decoration, --default-decoration)));
+		}
 	}
 
 	&.note_ {
@@ -806,6 +816,14 @@
 		font-style: var(--hereString-termiator-style, var(--hereString-style, var(--string-style, --default-style)));
 		font-weight: var(--hereString-termiator-weight, var(--hereString-weight, var(--string-weight, --default-weight)));
 		text-decoration: var(--hereString-termiator-decoration, var(--hereString-decoration, var(--string-decoration, --default-decoration)));
+
+		&.JAI__ {
+			color: var(--hereString-terminator-JAI-fg, var(--hereString-termiator-fg, var(--hereString-fg, var(--string-fg, --default-fg))));
+			background-color: var(--hereString-terminator-JAI-bg, var(--hereString-termiator-bg, var(--hereString-bg, var(--string-bg, --default-bg))));
+			font-style: var(--hereString-terminator-JAI-style, var(--hereString-termiator-style, var(--hereString-style, var(--string-style, --default-style))));
+			font-weight: var(--hereString-terminator-JAI-weight, var(--hereString-termiator-weight, var(--hereString-weight, var(--string-weight, --default-weight))));
+			text-decoration: var(--hereString-terminator-JAI-decoration, var(--hereString-termiator-decoration, var(--hereString-decoration, var(--string-decoration, --default-decoration))));
+		}
 	}
 
 	&.union_ {

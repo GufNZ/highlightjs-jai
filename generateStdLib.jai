@@ -21,8 +21,9 @@ addConst :: (mod: *Mod, name: string, value: string) {
 JAI_VERSION :: #run compiler_get_version_info(null);
 
 MODULES_TO_EXCLUDE :: string.[
-	"Bucket_Allocator",
 	"AST_Utils",
+	"Bucket_Allocator",
+	"Jai_Parser",
 	"Units"
 ];
 
