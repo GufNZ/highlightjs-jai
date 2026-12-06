@@ -196,6 +196,37 @@ for_expansion :: (values: *[] int, body: Code, flags: For_Flags) #expand {
 	}
 }
 
+scoped_for_expansion :: (values: *[]int, body: Code, flags: For_Flags, iterators: Scope, body_scope: Scope) #expand {
+	remaining := values.count;
+	for value, source_index: values.* {
+		it := value;
+		it_index := source_index;
+		#scope_bind(iterators)(it, it_index);
+		#insert,scope(body_scope) (remove={remaining -= 1;}) body;
+	}
+}
+
+operator == :: (left: Base_Record, right: Base_Record) -> bool {
+	return left.value == right.value;
+}
+
+exercise_scoped_control :: (record: Base_Record) -> bool {
+	setup :: (caller := #scope_caller) #expand {
+		defer,scope(caller) assert(true);
+		push_context,defer_pop(caller) context;
+	}
+
+	accept :: () #expand {
+		return,invoker true;
+	}
+
+	setup();
+	if (record == { value = 2 }) {
+		accept();
+	}
+	return false;
+}
+
 exercise_control_flow :: (values: [] int) -> int {
 	total := 0;
 	defer total += 1;
@@ -274,6 +305,11 @@ exercise_calls :: (values: [] int) {
 	for :for_expansion values {
 		mapped += it + it_index;
 	}
+	scoped_values := values;
+	for :scoped_for_expansion scoped_values {
+		if it < 0 remove;
+		mapped += it + it_index;
+	}
 }
 
 exercise_asm :: (source: *u8) -> s64 {
@@ -313,6 +349,7 @@ main :: () {
 	for Base_Record.[{ value = 2 }, { value = 5 }] {
 		assert(it.value > 0);
 	}
+	assert(exercise_scoped_control(Base_Record.{ value = 2 }));
 	result := exercise_control_flow(values);
 	exercise_expressions(result, 2, *result);
 	exercise_casts(cast(*void) *result, result);

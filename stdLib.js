@@ -1,4 +1,4 @@
-	/* Begin generated content [Version: beta 0.2.031, built on 25 November 2026]: */
+	/* Begin generated content [Version: beta 0.3.001, built on 3 December 2026]: */
 	const STDLIB = {
 		'built_in.stdLib.Adpcm': [
 			'IMA_ADPCM_decode',
@@ -1083,7 +1083,9 @@
 			'Code_Loop_Control',
 			'Code_Type_Definition',
 			'Code_Directive_Modify',
-			'Code_Directive_Scope',
+			'Code_Directive_Set_Scope',
+			'Code_Directive_Get_Scope',
+			'Code_Directive_Bind_Scope',
 			'Code_Directive_Module_Parameters',
 			'Code_Directive_Bake',
 			'Code_Placeholder',

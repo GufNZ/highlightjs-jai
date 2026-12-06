@@ -97,6 +97,72 @@ describe('Jai syntax highlighting', () => {
 		result.value.should.match(/hljs-property declaration_">field<\/span><span class="hljs-operator define_">:<\/span> <span class="hljs-type property_">/);
 	});
 
+	it('should highlight the built-in Scope type in nested macros', () => {
+		const code = `outer :: (c1: Scope) #expand {
+			inner :: (c2: Scope) -> Scope #expand {
+				empty_scope: Scope = null;
+				#if c1 == c2 { captured := c1.value; }
+				return empty_scope;
+			}
+		}`;
+		const result = hljs.highlight(code, { language: 'jai', ignoreIllegals: false });
+		const scopeMarkup = '<span class="hljs-type type_">Scope</span>';
+
+		result.illegal.should.equal(false);
+		(result.value.split(scopeMarkup).length - 1).should.equal(4);
+		result.value.should.match(/hljs-params declaration_">c2<[^\n]*hljs-type type_">Scope/);
+		result.value.should.match(/hljs-params return_ declaration__"><span class="hljs-type type_">Scope/);
+		result.value.should.match(/hljs-variable declaration_">empty_scope<[^\n]*hljs-type type_">Scope<[^\n]*hljs-literal">null/);
+		result.value.should.match(/hljs-meta directive_">if<[^\n]*hljs-operator comparison_">==<[^\n]*hljs-property">\.value/);
+	});
+
+	it('should highlight complete scope directive names', () => {
+		const cases = [
+			['scope_current', 'current :: #scope_current;'],
+			['scope_caller', 'macro :: (caller := #scope_caller) #expand {}'],
+			['scope_ident', 'owner :: #scope_ident(value);'],
+			['scope_arguments', 'arguments :: #scope_arguments(procedure);'],
+			['scope_returns', 'returns :: #scope_returns(procedure);'],
+			['scope_constants', 'constants :: #scope_constants(procedure);'],
+			['scope_body', 'inner :: #scope_body(procedure);'],
+			['scope_parent', 'parent :: #scope_parent();'],
+			['scope_parent', 'parent :: #scope_parent(body);'],
+			['scope_make', 'child :: #scope_make(parent);'],
+			['scope_bind', '#scope_bind(target)(value);'],
+			['scope_export', '#scope_export'],
+			['scope_file', '#scope_file'],
+			['scope_module', '#scope_module']
+		];
+		const hashMarkup = '<span class="hljs-operator hash_ directive__">#</span>';
+		for (const [name, code] of cases) {
+			const result = hljs.highlight(code, { language: 'jai', ignoreIllegals: false });
+			result.illegal.should.equal(false, code);
+			result.value.should.containEql(`${hashMarkup}<span class="hljs-meta directive_">${name}</span>`, code);
+		}
+		const longerName = hljs.highlight('value :: #scope_parent_extra();', { language: 'jai', ignoreIllegals: false });
+		longerName.value.should.not.containEql('hljs-meta directive_');
+	});
+
+	it('should highlight scope binding arguments as references', () => {
+		const code = `#scope_bind(scope)(x, y, array);
+			child :: #scope_make(#scope_parent(body));
+			following := 1;`;
+		const result = hljs.highlight(code, { language: 'jai', ignoreIllegals: false });
+		const [bindingMarkup, creationMarkup, followingMarkup] = result.value.split('\n');
+		const openParen = '<span class="hljs-punctuation paren_">(</span>';
+		const closeParen = '<span class="hljs-punctuation paren_">)</span>';
+
+		result.illegal.should.equal(false);
+		bindingMarkup.should.containEql(`${openParen}<span class="hljs-variable">scope</span>${closeParen}${openParen}`);
+		for (const name of ['x', 'y', 'array']) {
+			bindingMarkup.should.containEql(`<span class="hljs-variable">${name}</span>`);
+		}
+		bindingMarkup.should.containEql(`<span class="hljs-variable">array</span>${closeParen}<span class="hljs-punctuation semicolon_">;</span>`);
+		creationMarkup.should.containEql(`<span class="hljs-meta directive_">scope_make</span></span>${openParen}`);
+		creationMarkup.should.containEql(`<span class="hljs-meta directive_">scope_parent</span></span>${openParen}<span class="hljs-variable">body</span>${closeParen}${closeParen}`);
+		followingMarkup.should.match(/^\s*<span class="hljs-variable declaration_">following<\/span>/);
+	});
+
 	it('should close structs containing braceless #if fields', () => {
 		const code = `Thread :: struct {
 			#if LOAD_THREAD_GROUP worker_info: *Thread_Group.Worker_Info;
@@ -267,6 +333,112 @@ describe('Jai syntax highlighting', () => {
 		(result.value.split('hljs-_BalancedBraces').length - 1).should.equal(2);
 	});
 
+	it('should keep scoped insert modifiers, bindings and operands distinct', () => {
+		const code = `#insert,scope(user) first_body;
+			#insert,scope(user) second_body;
+			#insert,scope(#scope_parent(body_scope)) (remove={count -= 1;}) body;
+			#insert (remove={count -= 1;}) legacy_body;
+			following := 1;`;
+		const result = hljs.highlight(code, { language: 'jai', ignoreIllegals: false });
+		const [first, second, bound, legacy, following] = result.value.split('\n');
+		const insertScope = 'hljs-meta directive_ insert__';
+		const modifier = '<span class="hljs-meta directive_ modifier__">scope</span>';
+		const comma = '<span class="hljs-punctuation comma_">,</span>';
+		const openParen = '<span class="hljs-punctuation paren_">(</span>';
+		const closeParen = '<span class="hljs-punctuation paren_">)</span>';
+
+		result.illegal.should.equal(false);
+		for (const [line, operand] of [[first, 'first_body'], [second, 'second_body'], [bound, 'body'], [legacy, 'legacy_body']]) {
+			(line.split(insertScope).length - 1).should.equal(2);
+			line.should.containEql(`<span class="hljs-variable">${operand}</span></span><span class="hljs-punctuation semicolon_">;</span>`);
+		}
+		for (const line of [first, second]) {
+			line.should.containEql(`${comma}${modifier}${openParen}<span class="hljs-variable"><span class="hljs-type stdLib_ POSIX__">user</span></span>${closeParen}`);
+		}
+		bound.should.containEql(`${comma}${modifier}${openParen}`);
+		bound.should.containEql('hljs-meta directive_">scope_parent');
+		bound.should.containEql(`${closeParen}${closeParen} ${openParen}`);
+		for (const line of [bound, legacy]) {
+			line.should.match(/>remove<\/span>.*hljs-punctuation brace_">\{.*hljs-number integer_">1.*hljs-punctuation brace_">\}/);
+		}
+		following.should.match(/^\s*<span class="hljs-variable declaration_">following<\/span>/);
+	});
+
+	it('should highlight scoped statement modifiers without consuming the statement', () => {
+		const code = `macro :: (caller: Scope) #expand {
+			defer,scope(#scope_ident(value)) cleanup();
+			defer,scope(caller) { cleanup(); }
+			push_context,defer_pop(caller) context;
+			return,invoker;
+			return,invoker 42;
+			defer cleanup();
+			push_context,defer_pop work();
+			push_context work();
+			return;
+			scope := invoker;
+		}`;
+		const result = hljs.highlight(code, { language: 'jai', ignoreIllegals: false });
+		const lines = result.value.split('\n');
+		const comma = '<span class="hljs-punctuation comma_">,</span>';
+		const modifier = 'hljs-meta directive_ modifier__';
+		const closeParen = '<span class="hljs-punctuation paren_">)</span>';
+		result.illegal.should.equal(false);
+		for (const [index, keywordScope, keyword, name] of [
+			[1, 'flowCtrl', 'defer', 'scope'], [2, 'flowCtrl', 'defer', 'scope'],
+			[3, 'context', 'push_context', 'defer_pop'],
+			[4, 'flowCtrl', 'return', 'invoker'], [5, 'flowCtrl', 'return', 'invoker']
+		]) {
+			lines[index].should.containEql(`<span class="hljs-keyword ${keywordScope}_">${keyword}</span>${comma}<span class="${modifier}">${name}</span>`);
+		}
+		lines[1].should.containEql('hljs-meta directive_">scope_ident');
+		lines[1].should.containEql(`${closeParen}${closeParen} <span class="hljs-title function_">cleanup`);
+		lines[2].should.containEql(`${closeParen} <span class="hljs-punctuation brace_">{</span>`);
+		lines[3].should.containEql(`${closeParen} <span class="hljs-variable"><span class="hljs-variable language_">context</span></span><span class="hljs-punctuation semicolon_">;</span>`);
+		lines[4].should.containEql('>invoker</span><span class="hljs-punctuation semicolon_">;');
+		lines[5].should.containEql('>invoker</span> <span class="hljs-number integer_">42');
+		for (const line of lines.slice(6, 11)) {
+			line.should.not.containEql(modifier);
+		}
+		lines[7].should.containEql('hljs-keyword context_">defer_pop');
+		lines[10].should.match(/^\s*<span class="hljs-variable declaration_">scope<\/span>.*hljs-variable">invoker/);
+	});
+
+	it('should preserve legacy backtick scopes beside scoped macro forms', () => {
+		const code = `
+			captured := \`value;
+			\`it := value;
+			\`it_index := index;
+			\`defer cleanup();
+			\`push_context,defer_pop context;
+			\`return;
+			captured = caller.value;
+			#scope_bind(iterators)(it, it_index);
+			defer,scope(caller) cleanup();
+			push_context,defer_pop(caller) context;
+			return,invoker;
+			following := 1;`;
+		const result = hljs.highlight(code, { language: 'jai', ignoreIllegals: false });
+		const backtick = '<span class="hljs-operator backtick_">`</span>';
+		const lines = result.value.trim().split('\n');
+		result.illegal.should.equal(false);
+		lines[0].should.containEql(`${backtick}<span class="hljs-variable">value</span>`);
+		for (const [line, name] of [[lines[1], 'it'], [lines[2], 'it_index']]) {
+			line.should.containEql(`${backtick}<span class="hljs-variable declaration_"><span class="hljs-variable language_">${name}</span></span>`);
+		}
+		for (const [line, kind, keyword] of [[lines[3], 'flowCtrl', 'defer'], [lines[4], 'context', 'push_context'], [lines[5], 'flowCtrl', 'return']]) {
+			line.should.containEql(`${backtick}<span class="hljs-variable"><span class="hljs-keyword ${kind}_">${keyword}</span></span>`);
+			line.should.not.containEql('hljs-meta directive_ modifier__');
+		}
+		lines[4].should.containEql('hljs-keyword context_">defer_pop</span>');
+		lines[6].should.containEql('hljs-property">.value</span>');
+		lines[7].should.containEql('hljs-meta directive_">scope_bind</span>');
+		for (const [line, modifier] of [[lines[8], 'scope'], [lines[9], 'defer_pop'], [lines[10], 'invoker']]) {
+			line.should.containEql(`hljs-meta directive_ modifier__">${modifier}</span>`);
+		}
+		(result.value.split(backtick).length - 1).should.equal(6);
+		lines[11].should.match(/^\s*<span class="hljs-variable declaration_">following<\/span>/);
+	});
+
 	it('should highlight every primitive in parameter, property, and return slots', function () {
 		this.timeout(20000);
 		const primitives = [
@@ -397,7 +569,7 @@ describe('Jai syntax highlighting', () => {
 				} else if (token[0] === '</span>') {
 					activeScopes.pop();
 				} else {
-					for (const char of token[2].replace(/&gt;/g, '>')) {
+					for (const char of token[2].replace(/&lt;/g, '<').replace(/&gt;/g, '>')) {
 						scopesByOffset.push([...activeScopes]);
 					}
 				}
@@ -405,6 +577,58 @@ describe('Jai syntax highlighting', () => {
 
 			return scopesByOffset;
 		}
+
+		it('should distinguish dotless struct comparisons from switch statements', () => {
+			const code = `is_match :: (left: Record, selector: int) -> bool {
+				matches := left == {{2, 5}, 7};
+				dotted := left == Record.{.{2, 5}, 7};
+				if (left == {{3, 6}, 8}) { matches = dotted; }
+				if selector == { case 1; matches = true; }
+				following := matches;
+				return following;
+			}`;
+			const scopes = highlightScopes(code);
+			for (const comparison of code.matchAll(/==/g)) {
+				scopes[comparison.index].should.containEql('hljs-operator comparison_');
+				scopes[comparison.index + 1].should.containEql('hljs-operator comparison_');
+			}
+			for (const literal of ['{{2, 5}, 7}', 'Record.{.{2, 5}, 7}', '{{3, 6}, 8}']) {
+				const start = code.indexOf(literal);
+				for (const token of literal.matchAll(/[{}\d]/g)) {
+					const scope = /[{}]/.test(token[0]) ? 'hljs-punctuation brace_' : 'hljs-number integer_';
+					scopes[start + token.index].should.containEql(scope);
+				}
+			}
+			const switchStart = code.indexOf('{ case');
+			scopes[switchStart].should.containEql('hljs-punctuation brace_');
+			scopes[switchStart + 2].should.containEql('hljs-keyword if_');
+			scopes[code.indexOf('}', switchStart)].should.containEql('hljs-punctuation brace_');
+			scopes[code.indexOf('following')].should.eql(['hljs-variable declaration_']);
+		});
+
+		it('should highlight dereference operators in expressions and named loop headers', () => {
+			const code = `postfix := pointer.*;
+				prefix := (.*)pointer;
+				legacy := <<pointer;
+				shifted := bits << 2;
+				for value: values.* { consume(value); }
+				following: *int = pointer;`;
+			const scopes = highlightScopes(code);
+			for (const token of code.matchAll(/\.\*/g)) {
+				for (const offset of [token.index, token.index + 1]) {
+					scopes[offset].should.containEql('hljs-operator dereference_');
+				}
+			}
+			for (const token of code.matchAll(/<</g)) {
+				scopes[token.index].should.containEql('hljs-operator shift_');
+			}
+			const iterable = code.indexOf('values.*');
+			scopes[iterable].should.containEql('hljs-variable');
+			scopes[iterable].should.not.containEql('hljs-type');
+			scopes[iterable + 'values'.length].should.containEql('hljs-keyword for_');
+			scopes[code.indexOf('consume')].should.not.containEql('hljs-keyword for_');
+			scopes[code.indexOf('*int')].should.containEql('hljs-operator pointerTo_');
+		});
 
 		for (const { code, literal, openerScope } of [
 			{ code: 'values: [] int = [2, 5];', literal: '[2, 5]', openerScope: 'bracket_' },
@@ -610,6 +834,20 @@ describe('Jai syntax highlighting', () => {
 			}
 		}
 		foreignDirectiveCount.should.equal(6);
+	});
+
+	it('should highlight a five-parameter scoped for expansion', async () => {
+		const source = await readFile(path.join(__dirname, 'grammarCoverage', 'grammar-coverage.jai'), 'utf-8');
+		const result = hljs.highlight(source, { language: 'jai', ignoreIllegals: false });
+		const lines = result.value.split(/\r?\n/);
+		const definition = lines.find(line => line.includes('>scoped_for_expansion</span>') && line.includes('function_ declaration__'));
+		result.illegal.should.equal(false);
+		definition.should.match(/hljs-variable declaration_">iterators<.*hljs-type type_">Scope<.*hljs-variable declaration_">body_scope<.*hljs-type type_">Scope</);
+		const loop = lines[lines.indexOf(definition) + 2];
+		loop.should.match(/hljs-keyword for_">.*>for<.*>values<.*hljs-operator dereference_">\.\*/);
+		result.value.should.match(/hljs-meta directive_">scope_bind<[^\n]*hljs-variable language_">it<[^\n]*hljs-variable language_">it_index</);
+		result.value.should.match(/hljs-meta directive_ insert__">insert<[^\n]*hljs-meta directive_ modifier__">scope<[^\n]*>body_scope<[^\n]*>remove<[^\n]*>body</);
+		result.value.should.containEql('hljs-title function_ forExpansion__">scoped_for_expansion</span>');
 	});
 
 	it('should exercise the compiler-valid grammar coverage fixtures', async function () {
