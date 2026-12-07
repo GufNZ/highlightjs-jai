@@ -1,4 +1,4 @@
-	/* Begin generated content [Version: beta 0.3.001, built on 3 December 2026]: */
+	/* Begin generated content [Version: beta 0.3.002, built on 6 December 2026]: */
 	const STDLIB = {
 		'built_in.stdLib.Adpcm': [
 			'IMA_ADPCM_decode',

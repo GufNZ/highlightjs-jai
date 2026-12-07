@@ -208,7 +208,7 @@ var hljsJai = (function () {
 				};
 
 				/** @type {Record<string, string[]>} */
-				/* Begin generated content [Version: beta 0.2.031, built on 25 November 2026]: */
+				/* Begin generated content [Version: beta 0.3.002, built on 6 December 2026]: */
 				const STDLIB = {
 					'built_in.stdLib.Adpcm': [
 						'IMA_ADPCM_decode',
@@ -1293,7 +1293,9 @@ var hljsJai = (function () {
 						'Code_Loop_Control',
 						'Code_Type_Definition',
 						'Code_Directive_Modify',
-						'Code_Directive_Scope',
+						'Code_Directive_Set_Scope',
+						'Code_Directive_Get_Scope',
+						'Code_Directive_Bind_Scope',
 						'Code_Directive_Module_Parameters',
 						'Code_Directive_Bake',
 						'Code_Placeholder',
@@ -26448,6 +26450,7 @@ var hljsJai = (function () {
 						'Code|10',
 					],
 					'type.type': [
+						'Scope',
 						'Type_Info',
 						'Type'
 					],
@@ -27220,7 +27223,7 @@ var hljsJai = (function () {
 					relevance: 7,
 					begin: [
 						/#/,
-						/(?:a(?:dd_context|lign|s(?:sert|))|b(?:ake_(?:arguments|constants)|ytes)|c(?:_call|aller_(?:code|location)|o(?:de|mp(?:ile(?:_time|r)|lete))|pp_(?:method|return_type_is_non_pod))|d(?:e(?:fine|precated)|iscard|ump|ynamic_specialize)|e(?:lse(?:where)?|n(?:dif|try_point)|x(?:ists|pand))|f(?:ile(?:path|)|oreign)|i(?:f(?:n?def|x|)|(?:n(?:sert|trinsic)))|l(?:i(?:brary|ne)|ocation)|no_(?:a(?:[bo]c|lias)|context|debug|padding|reset)|overlay|p(?:laceholder|oke_name|ro(?:cedure_(?:of_call|name)|gram_export))|run(?:time_support|)|s(?:cope_(?:export|file|module)|pecified|y(?:mmetric|stem_library))|t(?:h(?:is|rough)|ype(?:_info_(?:procedures_are_void_pointers|no(?:ne|_size_complaint)|))?))/,
+						/(?:a(?:dd_context|lign|s(?:sert|))|b(?:ake_(?:arguments|constants)|ytes)|c(?:_call|aller_(?:code|location)|o(?:de|mp(?:ile(?:_time|r)|lete))|pp_(?:method|return_type_is_non_pod))|d(?:e(?:fine|precated)|iscard|ump|ynamic_specialize)|e(?:lse(?:where)?|n(?:dif|try_point)|x(?:ists|pand))|f(?:ile(?:path|)|oreign)|i(?:f(?:n?def|x|)|(?:n(?:sert|trinsic)))|l(?:i(?:brary|ne)|ocation)|no_(?:a(?:[bo]c|lias)|context|debug|padding|reset)|overlay|p(?:laceholder|oke_name|ro(?:cedure_(?:of_call|name)|gram_export))|run(?:time_support|)|s(?:cope_(?:arguments|b(?:ind|ody)|c(?:aller|onstants|urrent)|export|file|ident|m(?:ake|odule)|parent|returns)|pecified|y(?:mmetric|stem_library))|t(?:h(?:is|rough)|ype(?:_info_(?:procedures_are_void_pointers|no(?:ne|_size_complaint)|))?))/,
 						/\b/
 					],
 					beginScope: {
@@ -28219,6 +28222,44 @@ var hljsJai = (function () {
 					{ endsParent: true }
 				);
 
+				const insertArgumentContents = [DIRECTIVE, ..._COMMON_EXCEPT_DIRECTIVES, SEMICOLON];
+				const insertArguments = balancedParen(insertArgumentContents, { scope: undefined });
+				const insertScopeModifier = {
+					...balancedParen([insertArguments, ...insertArgumentContents], { scope: undefined }),
+					begin: [/,/, skipWSAndCommentsREFn(), /scope\b/, skipWSAndCommentsREFn(), /\(/],
+					beginScope: {
+						1: 'punctuation.comma',
+						2: 'comment',
+						3: 'meta.directive.modifier',
+						4: 'comment',
+						5: 'punctuation.paren'
+					}
+				};
+				const insertBindings = balancedParen([
+					insertArguments,
+					balancedBrace(insertArgumentContents, { scope: undefined }),
+					...insertArgumentContents
+				], {
+					scope: undefined,
+					begin: /\((?=\s*[_A-Za-z]\w*\s*=(?!=))/
+				});
+
+				/** @param {RegExp} keyword @param {RegExp} modifier @param {string} keywordScope */
+				function scopedStatementModifier(keyword, modifier, keywordScope) {
+					return {
+						...insertScopeModifier,
+						begin: [keyword, /,/, skipWSAndCommentsREFn(), modifier, skipWSAndCommentsREFn(), /\(/],
+						beginScope: {
+							1: keywordScope,
+							2: 'punctuation.comma',
+							3: 'comment',
+							4: 'meta.directive.modifier',
+							5: 'comment',
+							6: 'punctuation.paren'
+						}
+					};
+				}
+
 				const RETURNS_OPERATOR = /** @type {import('highlight.js').Mode} */ (
 					OPERATOR.variants.find(v => v.scope === 'operator.returns')
 				);
@@ -28299,6 +28340,8 @@ var hljsJai = (function () {
 							},
 							contains: [
 								...COMMENTS,
+								insertScopeModifier,
+								insertBindings,
 								RUN_DIRECTIVE,
 								...CASTS.map(v => ({ ...v, endsParent: true })),
 								{
@@ -28326,10 +28369,23 @@ var hljsJai = (function () {
 					]
 				};
 
+				const RETURN_MODIFIER = {
+					match: [/\breturn\b/, /,/, skipWSAndCommentsREFn(), /(?:invoker|macro_constant)\b/],
+					scope: {
+						1: 'keyword.flowCtrl',
+						2: 'punctuation.comma',
+						3: 'comment',
+						4: 'meta.directive.modifier'
+					}
+				};
+
 				/** @type {import('highlight.js').Mode[]} */
 				const _NEARLY_ALL = [
 					IF_DIRECTIVE,
 					INSERT_DIRECTIVE,
+					scopedStatementModifier(/\bdefer\b/, /scope\b/, 'keyword.flowCtrl'),
+					scopedStatementModifier(/\bpush_context\b/, /defer_pop\b/, 'keyword.context'),
+					RETURN_MODIFIER,
 					..._COMMON_EXCEPT_DIRECTIVES,
 					IMPORT_DIRECTIVE,
 					LOAD_DIRECTIVE,
@@ -28363,7 +28419,7 @@ var hljsJai = (function () {
 						},
 						balancedBracket(_NEARLY_ALL, { scope: undefined }),
 						..._NEARLY_ALL
-							.filter(r => r !== SEMICOLON)
+							.filter(r => r !== SEMICOLON && r !== VAR_TYPE)
 							.map(r =>
 								r.scope === 'punctuation'
 									? PUNCTUATION_EXCEPT_BALANCED_PAIR['{}']

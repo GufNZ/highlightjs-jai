@@ -190,7 +190,7 @@ function jai(hljs) {
 	};
 
 	/** @type {Record<string, string[]>} */
-	/* Begin generated content [Version: beta 0.3.001, built on 3 December 2026]: */
+	/* Begin generated content [Version: beta 0.3.002, built on 6 December 2026]: */
 	const STDLIB = {
 		'built_in.stdLib.Adpcm': [
 			'IMA_ADPCM_decode',
@@ -28351,8 +28351,8 @@ function jai(hljs) {
 		]
 	};
 
-	const RETURN_INVOKER = {
-		match: [/\breturn\b/, /,/, skipWSAndCommentsREFn(), /invoker\b/],
+	const RETURN_MODIFIER = {
+		match: [/\breturn\b/, /,/, skipWSAndCommentsREFn(), /(?:invoker|macro_constant)\b/],
 		scope: {
 			1: 'keyword.flowCtrl',
 			2: 'punctuation.comma',
@@ -28367,7 +28367,7 @@ function jai(hljs) {
 		INSERT_DIRECTIVE,
 		scopedStatementModifier(/\bdefer\b/, /scope\b/, 'keyword.flowCtrl'),
 		scopedStatementModifier(/\bpush_context\b/, /defer_pop\b/, 'keyword.context'),
-		RETURN_INVOKER,
+		RETURN_MODIFIER,
 		..._COMMON_EXCEPT_DIRECTIVES,
 		IMPORT_DIRECTIVE,
 		LOAD_DIRECTIVE,

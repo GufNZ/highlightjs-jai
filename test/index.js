@@ -403,7 +403,61 @@ describe('Jai syntax highlighting', () => {
 		lines[10].should.match(/^\s*<span class="hljs-variable declaration_">scope<\/span>.*hljs-variable">invoker/);
 	});
 
-	it('should preserve legacy backtick scopes beside scoped macro forms', () => {
+	it('should highlight macro_constant only as a return modifier', () => {
+		const code = `scalar :: () -> int #expand {
+			return,macro_constant 5;
+			following := macro_constant;
+		}
+		export_scope :: (captured: Scope) -> Scope #expand {
+			return,macro_constant captured;
+		}
+		return,macro_constant_extra 5;`;
+		const result = hljs.highlight(code, { language: 'jai', ignoreIllegals: false });
+		const lines = result.value.split('\n');
+		const modifier = 'hljs-meta directive_ modifier__';
+		const prefix = `<span class="hljs-keyword flowCtrl_">return</span><span class="hljs-punctuation comma_">,</span><span class="${modifier}">macro_constant</span>`;
+		const semicolon = '<span class="hljs-punctuation semicolon_">;</span>';
+		result.illegal.should.equal(false);
+		lines[1].trim().should.equal(`${prefix} <span class="hljs-number integer_">5</span>${semicolon}`);
+		lines[5].trim().should.equal(`${prefix} <span class="hljs-variable">captured</span>${semicolon}`);
+		lines[2].trim().should.startWith('<span class="hljs-variable declaration_">following</span>');
+		lines[2].should.containEql('<span class="hljs-variable">macro_constant</span>');
+		lines[2].should.not.containEql(modifier);
+		lines[7].should.not.containEql(modifier);
+	});
+
+	it('should highlight using on a scope without consuming the next statement', () => {
+		const code = `{
+			using Export();
+			following := value;
+		}
+		{
+			captured :: Export();
+			using captured;
+			following := value;
+		}
+		{
+			record := Record.{field = 9};
+			using record;
+			following := field;
+		}`;
+		const result = hljs.highlight(code, { language: 'jai', ignoreIllegals: false });
+		const lines = result.value.split('\n');
+		const usingKeyword = '<span class="hljs-variable"><span class="hljs-keyword meta_">using</span></span>';
+		const semicolon = '<span class="hljs-punctuation semicolon_">;</span>';
+		result.illegal.should.equal(false);
+		lines[1].trim().should.startWith(`${usingKeyword} <span class="hljs-title function_">Export</span>`);
+		lines[1].trim().should.endWith(semicolon);
+		for (const [index, operand, exportedName] of [[1, null, 'value'], [6, 'captured', 'value'], [11, 'record', 'field']]) {
+			if (operand) {
+				lines[index].trim().should.equal(`${usingKeyword} <span class="hljs-variable">${operand}</span>${semicolon}`);
+			}
+			lines[index + 1].trim().should.startWith('<span class="hljs-variable declaration_">following</span>');
+			lines[index + 1].trim().should.endWith(`<span class="hljs-variable">${exportedName}</span>${semicolon}`);
+		}
+	});
+
+    it('should preserve legacy backtick scopes beside scoped macro forms', () => {
 		const code = `
 			captured := \`value;
 			\`it := value;
@@ -416,6 +470,7 @@ describe('Jai syntax highlighting', () => {
 			defer,scope(caller) cleanup();
 			push_context,defer_pop(caller) context;
 			return,invoker;
+			\`exported := value;
 			following := 1;`;
 		const result = hljs.highlight(code, { language: 'jai', ignoreIllegals: false });
 		const backtick = '<span class="hljs-operator backtick_">`</span>';
@@ -435,8 +490,9 @@ describe('Jai syntax highlighting', () => {
 		for (const [line, modifier] of [[lines[8], 'scope'], [lines[9], 'defer_pop'], [lines[10], 'invoker']]) {
 			line.should.containEql(`hljs-meta directive_ modifier__">${modifier}</span>`);
 		}
-		(result.value.split(backtick).length - 1).should.equal(6);
-		lines[11].should.match(/^\s*<span class="hljs-variable declaration_">following<\/span>/);
+		lines[11].should.containEql(`${backtick}<span class="hljs-variable declaration_">exported</span>`);
+		(result.value.split(backtick).length - 1).should.equal(7);
+		lines[12].should.match(/^\s*<span class="hljs-variable declaration_">following<\/span>/);
 	});
 
 	it('should highlight every primitive in parameter, property, and return slots', function () {

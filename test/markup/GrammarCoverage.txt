@@ -227,6 +227,31 @@ exercise_scoped_control :: (record: Base_Record) -> bool {
 	return false;
 }
 
+exercise_scope_imports :: () {
+	constant_scalar :: () -> int #expand {
+		return,macro_constant 5;
+	}
+
+	export_scope :: () -> Scope #expand {
+		exported_value :: 7;
+		captured :: #scope_make(#scope_parent());
+		#scope_bind(captured)(exported_value);
+		return,macro_constant captured;
+	}
+
+	scalar :: constant_scalar();
+	#assert(scalar == 5);
+	{
+		using export_scope();
+		assert(exported_value == 7);
+	}
+	{
+		captured :: export_scope();
+		using captured;
+		assert(exported_value == 7);
+	}
+}
+
 exercise_control_flow :: (values: [] int) -> int {
 	total := 0;
 	defer total += 1;
@@ -350,6 +375,7 @@ main :: () {
 		assert(it.value > 0);
 	}
 	assert(exercise_scoped_control(Base_Record.{ value = 2 }));
+	exercise_scope_imports();
 	result := exercise_control_flow(values);
 	exercise_expressions(result, 2, *result);
 	exercise_casts(cast(*void) *result, result);
